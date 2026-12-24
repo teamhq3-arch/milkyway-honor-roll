@@ -40,37 +40,85 @@
     }
     .header h1 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 700; }
     .header .meta { font-size: 0.92rem; opacity: 0.92; }
-    .container { max-width: 820px; margin: 20px auto 48px; padding: 0 14px; }
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
+    .container {
+      max-width: 820px;
+      margin: 20px auto 48px;
+      padding: 0 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
     .tab-btn {
-      font-family: inherit; font-size: 0.98rem; font-weight: 600;
-      padding: 12px 14px; border: 2px solid var(--border);
-      background: var(--card); color: var(--text); border-radius: 12px;
-      cursor: pointer; transition: all 0.15s ease;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
     .tab-btn.active {
-      background: var(--navy); color: #fff; border-color: var(--navy);
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
       box-shadow: 0 6px 14px rgba(15, 44, 89, 0.18);
     }
     .card {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
     }
     .search-box {
-      width: 100%; padding: 11px 14px; border: 1.5px solid var(--border);
-      border-radius: 10px; font-family: inherit; font-size: 0.95rem; margin-bottom: 14px;
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
     }
-    .student-list { display: flex; flex-direction: column; gap: 10px; }
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
     .student-item {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
     }
-    .student-left { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .student-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
     .avatar {
-      width: 52px; height: 64px; border-radius: 8px; object-fit: cover;
-      background: #e2e8f0; border: 1.5px solid #cbd5e1; flex-shrink: 0;
-      display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 1.3rem;
+      width: 52px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 1.3rem;
     }
     .stu-name { font-weight: 600; font-size: 0.98rem; }
     .stu-sub { font-size: 0.82rem; color: var(--muted); }
@@ -78,42 +126,97 @@
     .badge-no { color: #b45309; }
     .badge-up { color: var(--blue); font-weight: 600; }
     .btn {
-      font-family: inherit; font-size: 0.9rem; font-weight: 600;
-      padding: 9px 14px; border-radius: 9px; border: none; cursor: pointer;
-      white-space: nowrap; transition: opacity 0.15s;
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
     }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--blue); color: #fff; }
     .btn-gold { background: var(--gold); color: #111827; width: 100%; padding: 13px; font-size: 1rem; }
     .btn-success { background: var(--success); color: #fff; text-decoration: none; display: inline-block; }
-    .status-bar { padding: 12px 14px; border-radius: 10px; margin-bottom: 14px; font-size: 0.92rem; display: none; }
+    .status-bar {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      display: none;
+    }
     .status-bar.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
     .status-bar.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
     .status-bar.ok { display: block; background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
     .auto-box {
-      padding: 12px 14px; border-radius: 10px; margin-bottom: 16px;
-      background: #f0f9ff; border: 1.5px solid #bae6fd; color: #0c4a6e; font-size: 0.92rem;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      background: #f0f9ff;
+      border: 1.5px solid #bae6fd;
+      color: #0c4a6e;
+      font-size: 0.92rem;
     }
     .warn-box {
-      padding: 12px 14px; border-radius: 10px; margin-bottom: 14px;
-      background: var(--warn-bg); border: 1.5px solid var(--warn-border);
-      color: var(--warn-text); font-size: 0.91rem; font-weight: 500;
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.91rem;
+      font-weight: 500;
     }
     .field-label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.94rem; }
-    .style-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin-bottom: 16px; }
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
     .style-card {
-      border: 2px solid var(--border); border-radius: 12px; padding: 12px;
-      cursor: pointer; background: #fff; transition: all 0.15s ease; text-align: left; font-family: inherit;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s ease;
+      text-align: left;
+      font-family: inherit;
     }
     .style-card:hover { border-color: #94a3b8; }
-    .style-card.selected { border-color: var(--navy); background: #f0f5ff; box-shadow: 0 4px 12px rgba(15, 44, 89, 0.14); }
-    .style-swatch { height: 10px; border-radius: 6px; margin-bottom: 8px; }
+    .style-card.selected {
+      border-color: var(--navy);
+      background: #f0f5ff;
+      box-shadow: 0 4px 12px rgba(15, 44, 89, 0.14);
+    }
+    .style-swatch {
+      height: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
     .style-title { font-weight: 700; font-size: 0.95rem; color: var(--navy); }
     .style-desc { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
-    .top5-preview { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 14px; }
-    .top5-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px dashed var(--border); font-size: 0.93rem; }
+    .top5-preview {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .top5-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.93rem;
+    }
     .hidden { display: none; }
-    .loader { text-align: center; padding: 36px 12px; color: var(--muted); }
+    .loader {
+      text-align: center;
+      padding: 36px 12px;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -130,11 +233,15 @@
       <button id="tabPdf" class="tab-btn" onclick="switchTab('pdf')">🖨️ ទាញយកតារាងកិត្តិយស (PDF)</button>
     </div>
 
+    <!-- PANEL 1: UPLOAD PHOTOS -->
     <div id="panelUpload" class="card">
       <input id="searchInput" class="search-box" type="text" placeholder="🔍 ស្វែងរកឈ្មោះសិស្ស..." oninput="renderStudents()" />
-      <div id="studentList" class="student-list"><div class="loader">កំពុងផ្ទុកបញ្ជីឈ្មោះសិស្ស...</div></div>
+      <div id="studentList" class="student-list">
+        <div class="loader">កំពុងផ្ទុកបញ្ជីឈ្មោះសិស្ស...</div>
+      </div>
     </div>
 
+    <!-- PANEL 2: GENERATE PDF -->
     <div id="panelPdf" class="card hidden">
       <div id="autoDetectBox" class="auto-box hidden"></div>
       <div id="preTieWarn" class="warn-box hidden"></div>
@@ -145,23 +252,30 @@
       <label class="field-label" for="dateInput">២. កាលបរិច្ឆេទបង្ហាញលើតារាងកិត្តិយស (អាចទុកទទេ ឬវាយបញ្ចូល)៖</label>
       <input id="dateInput" class="search-box" type="text" placeholder="ឧ. ភ្នំពេញ ថ្ងៃទី...... ខែ...... ឆ្នាំ២០២..." />
 
-      <button id="btnGenPdf" class="btn btn-gold" onclick="generatePdf()">🖨️ បង្កើត និងទាញយកតារាងកិត្តិយស (PDF)</button>
+      <button id="btnGenPdf" class="btn btn-gold" onclick="generatePdf()">
+        🖨️ បង្កើត និងទាញយកតារាងកិត្តិយស (PDF)
+      </button>
       <div id="pdfResult" class="top5-preview hidden"></div>
     </div>
   </div>
 
+  <!-- Hidden file input for photo picking -->
   <input id="filePicker" type="file" accept="image/*" class="hidden" />
 
   <script>
+    // =========================================================================
+    // លីង Google Apps Script Web App របស់អ្នក (ប្រើរួមសម្រាប់ទាំង ១៦៩ ថ្នាក់)
+    // =========================================================================
     const API_URL = 'https://script.google.com/macros/s/AKfycbw2rBSkPnMDhNtYDEteJHmnKGhqDx2wWRsGsfOZcJkm-WkhylAsnue8r2XVqZVE8NiuiQ/exec';
 
+    // បញ្ជីស្តាយតារាងកិត្តិយស (គ្រូជ្រើសតែស្តាយ — ឯចំនួន 5/6/7 ប្រអប់ ប្រព័ន្ធលោតអូតូ)
     const HONOR_STYLES = [
       { id: 1, name: 'ស្តាយទី ១', desc: 'គំរូផ្លូវការ (ខៀវទឹកប៊ិច-មាស)', gradient: 'linear-gradient(90deg, #0f2c59, #d4a017)' },
       { id: 2, name: 'ស្តាយទី ២', desc: 'គំរូទំនើប (ខៀវភ្លឺ)', gradient: 'linear-gradient(90deg, #1d4ed8, #38bdf8)' },
       { id: 3, name: 'ស្តាយទី ៣', desc: 'គំរូប្រណីត (បៃតង-មាស)', gradient: 'linear-gradient(90deg, #065f46, #f59e0b)' }
     ];
 
-    const params = new URLSearchParams([invalid URL]);
+    const params = new URLSearchParams(window.location.search);
     const SHEET_ID = params.get('sid') || '';
     const INITIAL_MODE = params.get('mode') === 'pdf' ? 'pdf' : 'upload';
 
@@ -193,9 +307,9 @@
     function renderStyleCards() {
       const grid = document.getElementById('styleGrid');
       grid.innerHTML = HONOR_STYLES.map(st => `
-        <button type="button" class="style-card ${selectedStyle === [invalid URL] ? 'selected' : ''}" onclick="selectStyle(${[invalid URL]})">
+        <button type="button" class="style-card ${selectedStyle === st.id ? 'selected' : ''}" onclick="selectStyle(${st.id})">
           <div class="style-swatch" style="background:${st.gradient};"></div>
-          <div class="style-title">${selectedStyle === [invalid URL] ? '✅ ' : ''}${escapeHtml([invalid URL])}</div>
+          <div class="style-title">${selectedStyle === st.id ? '✅ ' : ''}${escapeHtml(st.name)}</div>
           <div class="style-desc">${escapeHtml(st.desc)}</div>
         </button>
       `).join('');
@@ -214,11 +328,11 @@
         warn.classList.add('hidden');
         return;
       }
+
       const c = honorRollInfo.count;
       const slots = honorRollInfo.slotCount;
       const note = slots === 5
-        ? 'គ្មានចំណាត់ថ្នាក់ស្ទួន → ប្រព័ន្ធជ្រើសទម្រង់ ៥ ប្រអប់អូតូ'
-        : `មានចំណាត់ថ្នាក់ស្ទួន (${c} នាក់) → ប្រព័ន្ធលោតទៅទម្រង់ ${slots} ប្រអប់អូតូ`;
+        ? 'គ្មានចំណាត់ថ្នាក់ស្ទួន → ប្រព័ន្ធជ្រើសទម្រង់ ៥ ប្រអប់អូតូ'អូតូ`;
 
       box.innerHTML = `✨ <strong>ប្រព័ន្ធពិនិត្យអូតូ៖</strong> ${note}`;
       box.classList.remove('hidden');
@@ -231,6 +345,7 @@
       }
     }
 
+    // ផ្ញើសំណើទៅ Apps Script ដោយប្រើ credentials:'omit' ដើម្បីផ្តាច់ Error គណនី Gmail ច្រើន ១០០%
     async function callApi(payload) {
       const res = await fetch(API_URL, {
         method: 'POST',
@@ -275,20 +390,22 @@
         return;
       }
 
-      box.innerHTML = [invalid URL](s => {
+      box.innerHTML = list.map(s => {
         const isUploading = uploadingRows.has(s.row);
         const avatarHtml = s.photoUrl
-          ? `<img class="avatar" src="${s.photoUrl}" alt="${escapeHtml([invalid URL])}" />`
+          ? `<img class="avatar" src="${s.photoUrl}" alt="${escapeHtml(s.name)}" />`
           : `<div class="avatar">👤</div>`;
         const statusHtml = isUploading
           ? `<span class="badge-up">⏳ កំពុងបញ្ជូនរូប...</span>`
-          : (s.fileId ? `<span class="badge-ok">✅ មានរូបថតហើយ</span>` : `<span class="badge-no">⏳ មិនទាន់មានរូបថត</span>`);
+          : (s.fileId
+              ? `<span class="badge-ok">✅ មានរូបថតហើយ</span>`
+              : `<span class="badge-no">⏳ មិនទាន់មានរូបថត</span>`);
         return `
           <div class="student-item">
             <div class="student-left">
               ${avatarHtml}
               <div>
-                <div class="stu-name">${[invalid URL]}. ${escapeHtml([invalid URL])}</div>
+                <div class="stu-name">${s.no}. ${escapeHtml(s.name)}</div>
                 <div class="stu-sub">ភេទ៖ ${escapeHtml(s.gender || '-')} • ${statusHtml}</div>
               </div>
             </div>
@@ -305,9 +422,10 @@
       if (!pendingStudent) return;
       const picker = document.getElementById('filePicker');
       picker.value = '';
-      [invalid URL]();
+      picker.click();
     }
 
+    // បង្រួមទំហំរូបថតដោយស្វ័យប្រវត្តិ (450px JPEG) ដើម្បី Upload លឿនទោះតាមទូរសព្ទ
     function compressImage(file, maxDim = 450, quality = 0.82) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -348,16 +466,16 @@
           action: 'uploadPhoto',
           sheetId: SHEET_ID,
           row: stu.row,
-          studentName: [invalid URL],
+          studentName: stu.name,
           base64Data: compressedBase64,
           mimeType: 'image/jpeg'
         });
 
         stu.fileId = res.fileId;
-        stu.photoUrl = res.photoUrl + '?t=' + [invalid URL]();
-        showStatus('✅ បានរក្សាទុករូបថតរបស់ ' + [invalid URL] + ' រួចរាល់!', 'ok');
+        stu.photoUrl = res.photoUrl + '?t=' + Date.now();
+        showStatus('✅ បានរក្សាទុករូបថតរបស់ ' + stu.name + ' រួចរាល់!', 'ok');
       } catch (err) {
-        showStatus('❌ បញ្ជូនរូបថតរបស់ ' + [invalid URL] + ' មិនបានសម្រេច៖ ' + err.message, 'error');
+        showStatus('❌ បញ្ជូនរូបថតរបស់ ' + stu.name + ' មិនបានសម្រេច៖ ' + err.message, 'error');
       } finally {
         uploadingRows.delete(stu.row);
         renderStudents();
@@ -384,23 +502,29 @@
           styleIndex: selectedStyle
         });
 
+        // បម្លែង Base64 PDF ទៅជា File ដើម្បីទាញយក និងបើក Print ភ្លាមៗ
         const binary = atob(data.pdfBase64);
         const bytes = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
         const blob = new Blob([bytes], { type: 'application/pdf' });
         const blobUrl = URL.createObjectURL(blob);
 
+        // ទាញយកដោយស្វ័យប្រវត្តិ
         const a = document.createElement('a');
         a.href = blobUrl;
-        [invalid URL] = data.fileName || 'HonorRoll.pdf';
+        a.download = data.fileName || 'HonorRoll.pdf';
         document.body.appendChild(a);
-        [invalid URL]();
+        a.click();
         a.remove();
 
-        const warnHtml = data.tieWarning ? `<div class="warn-box">${escapeHtml(data.tieWarning)}</div>` : '';
+        const warnHtml = data.tieWarning
+          ? `<div class="warn-box">${escapeHtml(data.t
+        : `មានចំណាត់ថ្នាក់ស្ទួន (${c} នាក់) → ប្រព័ន្ធលោតទៅទម្រង់ ${slots} ប្រអប់ieWarning)}</div>`
+          : '';
+
         const topHtml = (data.topStudents || []).map(t => `
           <div class="top5-row">
-            <span>លេខ ${t.rank}៖ <strong>${escapeHtml([invalid URL])}</strong></span>
+            <span>លេខ ${t.rank}៖ <strong>${escapeHtml(t.name)}</strong></span>
             <span>${t.hasPhoto ? '✅ មានរូប' : '⚠️ គ្មានរូប'}</span>
           </div>
         `).join('');
@@ -424,7 +548,9 @@
     }
 
     function escapeHtml(str) {
-      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
     renderStyleCards();
