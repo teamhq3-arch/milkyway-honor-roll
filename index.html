@@ -332,7 +332,8 @@
       const c = honorRollInfo.count;
       const slots = honorRollInfo.slotCount;
       const note = slots === 5
-        ? 'គ្មានចំណាត់ថ្នាក់ស្ទួន → ប្រព័ន្ធជ្រើសទម្រង់ ៥ ប្រអប់អូតូ'អូតូ`;
+        ? 'គ្មានចំណាត់ថ្នាក់ស្ទួន → ប្រព័ន្ធជ្រើសទម្រង់ ៥ ប្រអប់អូតូ'
+        : `មានចំណាត់ថ្នាក់ស្ទួន (${c} នាក់) → ប្រព័ន្ធលោតទៅទម្រង់ ${slots} ប្រអប់អូតូ`;
 
       box.innerHTML = `✨ <strong>ប្រព័ន្ធពិនិត្យអូតូ៖</strong> ${note}`;
       box.classList.remove('hidden');
@@ -518,8 +519,7 @@
         a.remove();
 
         const warnHtml = data.tieWarning
-          ? `<div class="warn-box">${escapeHtml(data.t
-        : `មានចំណាត់ថ្នាក់ស្ទួន (${c} នាក់) → ប្រព័ន្ធលោតទៅទម្រង់ ${slots} ប្រអប់ieWarning)}</div>`
+          ? `<div class="warn-box">${escapeHtml(data.tieWarning)}</div>`
           : '';
 
         const topHtml = (data.topStudents || []).map(t => `
