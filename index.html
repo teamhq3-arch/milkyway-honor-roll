@@ -1,483 +1,540 @@
-/**
- * ============================================================================
- * MILKY WAY SCHOOL - HONOR ROLL SYSTEM V5.2 (16 MODELS × 5 STUDENTS + 1-PAGE PDF)
- * ----------------------------------------------------------------------------
- * - យកតែសិស្ស Top 5 នាក់គ្រប់ថ្នាក់ (ទម្រង់ ៥ ប្រអប់តែមួយ)
- * - ១៦ ម៉ូដែល (Slides 1 ដល់ 16) ឱ្យគ្រូជ្រើសរើសលើ GitHub Pages -> ចេញ PDF ១ ទំព័រលឿន
- * - រកឃើញកម្រិតសាលាអូតូ ({{កម្រិតសាលា}}: អនុវិទ្យាល័យ ៧-៩ / វិទ្យាល័យ ១០-១២)
- * - រូបថតសិស្សកាត់ចូលស៊ុមស្មើស្អាតអូតូ (crop=true) និងរក្សាលំដាប់ស្រទាប់ (នៅខាងក្រោមក្បាច់)
- * - មិនប៉ះពាល់ Database, បញ្ជីស្រង់ពិន្ទុ, តារាងចំណាត់ថ្នាក់ប្រចាំខែ ឬ Code.gs ចាស់ឡើយ
- * ============================================================================
- */
-
-const HR_CONFIG = {
-  GITHUB_PAGES_URL: 'https://teamhq3-arch.github.io/milkyway-honor-roll/',
-  TEMPLATE_SLIDE_ID: '1weh3D1y7nB1iM7hmpKGWO14HBx-9rqcxoKFcACdWvf0',
-  MASTER_SHEET_TAB: 'សាខា ថ្នាក់ &Link',
-  PHOTO_FOLDER_NAME: 'រូបថតសិស្ស_មីគីវ៉េ',
-  PHOTO_TAB_NAME: 'រូបថតសិស្ស',
-  SCORE_TAB_NAME: 'បញ្ជីស្រង់ពិន្ទុ',
-  RANK_TAB_NAME: 'តារាងចំណាត់ថ្នាក់ប្រចាំខែ'
-};
-
-/* ============================================================================
- * 1. WEB APP API ENDPOINTS (doGet / doPost)
- * ============================================================================ */
-
-function doGet(e) {
-  return hr_jsonResponse({
-    ok: true,
-    service: 'Milky Way Honor Roll API V5.2 (16 Models × Top 5)',
-    message: 'API ដំណើរការធម្មតា សូមប្រើតាមរយៈផ្ទាំង GitHub Pages។'
-  });
-}
-
-function doPost(e) {
-  try {
-    if (!e || !e.postData || !e.postData.contents) {
-      return hr_jsonResponse({ ok: false, error: 'មិនមានទិន្នន័យផ្ញើមកទេ (Empty POST body)។' });
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ប្រព័ន្ធតារាងកិត្តិយស - សាលាមីគីវ៉េ</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0f2c59;
+      --blue: #1a56db;
+      --gold: #d4a017;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+      --warn-bg: #fffbeb;
+      --warn-border: #fcd34d;
+      --warn-text: #92400e;
     }
-    const req = JSON.parse(e.postData.contents);
-    const action = req.action;
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Kantumruy Pro', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .header {
+      background: linear-gradient(135deg, var(--navy), #1e40af);
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+      border-bottom: 4px solid var(--gold);
+    }
+    .header h1 { margin: 0 0 4px; font-size: 1.35rem; font-weight: 700; }
+    .header .meta { font-size: 0.92rem; opacity: 0.92; }
+    .container {
+      max-width: 860px;
+      margin: 20px auto 48px;
+      padding: 0 14px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 12px 14px;
+      border: 2px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+      box-shadow: 0 6px 14px rgba(15, 44, 89, 0.18);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+    }
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .student-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .student-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fff;
+    }
+    .student-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+    .avatar {
+      width: 52px;
+      height: 64px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: #e2e8f0;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #94a3b8;
+      font-size: 1.3rem;
+    }
+    .stu-name { font-weight: 600; font-size: 0.98rem; }
+    .stu-sub { font-size: 0.82rem; color: var(--muted); }
+    .badge-ok { color: var(--success); font-weight: 600; }
+    .badge-no { color: #b45309; }
+    .badge-up { color: var(--blue); font-weight: 600; }
+    .btn {
+      font-family: inherit;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-gold { background: var(--gold); color: #111827; width: 100%; padding: 13px; font-size: 1rem; }
+    .btn-success { background: var(--success); color: #fff; text-decoration: none; display: inline-block; }
+    .status-bar {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+      display: none;
+    }
+    .status-bar.info { display: block; background: #eff6ff; color: #1e40af; border: 1px solid #bfdbfe; }
+    .status-bar.error { display: block; background: #fef2f2; color: var(--danger); border: 1px solid #fecaca; }
+    .status-bar.ok { display: block; background: #f0fdf4; color: var(--success); border: 1px solid #bbf7d0; }
+    .warn-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      background: var(--warn-bg);
+      border: 1.5px solid var(--warn-border);
+      color: var(--warn-text);
+      font-size: 0.91rem;
+      font-weight: 500;
+    }
+    .field-label { display: block; font-weight: 600; margin-bottom: 8px; font-size: 0.94rem; }
+    .style-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .style-card {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 11px;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s ease;
+      text-align: left;
+      font-family: inherit;
+    }
+    .style-card:hover { border-color: #94a3b8; }
+    .style-card.selected {
+      border-color: var(--navy);
+      background: #f0f5ff;
+      box-shadow: 0 4px 12px rgba(15, 44, 89, 0.16);
+    }
+    .style-swatch {
+      height: 10px;
+      border-radius: 6px;
+      margin-bottom: 8px;
+    }
+    .style-title { font-weight: 700; font-size: 0.93rem; color: var(--navy); }
+    .style-desc { font-size: 0.78rem; color: var(--muted); margin-top: 2px; }
+    .top5-preview {
+      margin-top: 16px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    .top5-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+      font-size: 0.93rem;
+    }
+    .hidden { display: none; }
+    .loader {
+      text-align: center;
+      padding: 36px 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>🏆 ប្រព័ន្ធគ្រប់គ្រងរូបថត និងតារាងកិត្តិយស</h1>
+    <div class="meta" id="classMeta">កំពុងទាញព័ត៌មានថ្នាក់...</div>
+  </div>
 
-    if (action === 'getStudents') return hr_jsonResponse(hr_apiGetClassStudents(req.sheetId));
-    if (action === 'uploadPhoto') return hr_jsonResponse(hr_apiUploadPhoto(req));
-    if (action === 'generatePdf') return hr_jsonResponse(hr_apiGenerateHonorRollPdf(req));
+  <div class="container">
+    <div id="statusBar" class="status-bar"></div>
 
-    return hr_jsonResponse({ ok: false, error: 'Action មិនត្រឹមត្រូវ: ' + action });
-  } catch (err) {
-    return hr_jsonResponse({ ok: false, error: err.message || String(err) });
-  }
-}
+    <div class="tabs">
+      <button id="tabUpload" class="tab-btn active" onclick="switchTab('upload')">📷 បញ្ចូលរូបថតសិស្ស</button>
+      <button id="tabPdf" class="tab-btn" onclick="switchTab('pdf')">🖨️ ទាញយកតារាងកិត្តិយស (PDF)</button>
+    </div>
 
-function hr_jsonResponse(obj) {
-  return ContentService
-    .createTextOutput(JSON.stringify(obj))
-    .setMimeType(ContentService.MimeType.JSON);
-}
+    <!-- PANEL 1: UPLOAD PHOTOS -->
+    <div id="panelUpload" class="card">
+      <input id="searchInput" class="search-box" type="text" placeholder="🔍 ស្វែងរកឈ្មោះសិស្ស..." oninput="renderStudents()" />
+      <div id="studentList" class="student-list">
+        <div class="loader">កំពុងផ្ទុកបញ្ជីឈ្មោះសិស្ស...</div>
+      </div>
+    </div>
 
-/* ============================================================================
- * 2. API HANDLERS: GET STUDENTS, UPLOAD PHOTO, GENERATE PDF (V5.2 - 16 MODELS)
- * ============================================================================ */
+    <!-- PANEL 2: GENERATE PDF (16 MODELS × TOP 5) -->
+    <div id="panelPdf" class="card hidden">
+      <div id="preTieWarn" class="warn-box hidden"></div>
 
-function hr_apiGetClassStudents(sheetId) {
-  if (!sheetId) return { ok: false, error: 'មិនមានលេខសម្គាល់ថ្នាក់ (sheetId) ទេ។' };
+      <label class="field-label">១. ជ្រើសរើសម៉ូដែលតារាងកិត្តិយស (ទាំង ១៦ ម៉ូដែល • ទម្រង់ ៥ នាក់)៖</label>
+      <div id="styleGrid" class="style-grid"></div>
 
-  const ss = SpreadsheetApp.openById(sheetId);
-  const photoSheet = ss.getSheetByName(HR_CONFIG.PHOTO_TAB_NAME);
-  if (!photoSheet) {
-    return { ok: false, error: 'មិនទាន់មាន Tab "' + HR_CONFIG.PHOTO_TAB_NAME + '" ក្នុង Sheet នេះទេ។' };
-  }
+      <label class="field-label" for="dateInput">២. កាលបរិច្ឆេទបង្ហាញលើតារាងកិត្តិយស (អាចទុកទទេ ឬវាយបញ្ចូល)៖</label>
+      <input id="dateInput" class="search-box" type="text" placeholder="ឧ. ភ្នំពេញ ថ្ងៃទី...... ខែ...... ឆ្នាំ២០២..." />
 
-  let branchName = '';
-  let className = ss.getName();
-  let monthName = '';
-  let yearName = '';
+      <button id="btnGenPdf" class="btn btn-gold" onclick="generatePdf()">
+        🖨️ បង្កើត និងទាញយកតារាងកិត្តិយស (PDF)
+      </button>
+      <div id="pdfResult" class="top5-preview hidden"></div>
+    </div>
+  </div>
 
-  const rankSheet = ss.getSheetByName(HR_CONFIG.RANK_TAB_NAME);
-  if (rankSheet) {
-    branchName = String(rankSheet.getRange('C3').getDisplayValue() || '').trim();
-    const c4 = String(rankSheet.getRange('C4').getDisplayValue() || '').trim();
-    if (c4) className = c4;
-    monthName = String(rankSheet.getRange('K5').getDisplayValue() || '').trim();
-    yearName = String(rankSheet.getRange('J6').getDisplayValue() || '').trim();
-  }
+  <input id="filePicker" type="file" accept="image/*" class="hidden" />
 
-  const lastRow = photoSheet.getLastRow();
-  const students = [];
-  const photoMap = {};
-  if (lastRow >= 5) {
-    const vals = photoSheet.getRange(5, 1, lastRow - 4, 5).getValues();
-    for (let i = 0; i < vals.length; i++) {
-      const name = String(vals[i][1] || '').trim();
-      if (!name) continue;
-      const fileId = String(vals[i][4] || '').trim();
-      if (fileId) photoMap[hr_normalizeName(name)] = fileId;
-      students.push({
-        row: i + 5,
-        no: vals[i][0] || (students.length + 1),
-        name: name,
-        gender: String(vals[i][2] || '').trim(),
-        fileId: fileId,
-        photoUrl: fileId ? ('https://lh3.googleusercontent.com/d/' + fileId) : ''
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw2rBSkPnMDhNtYDEteJHmnKGhqDx2wWRsGsfOZcJkm-WkhylAsnue8r2XVqZVE8NiuiQ/exec';
+
+    // ១៦ ម៉ូដែល (Slide 1 ដល់ Slide 16 — បន្ថែម ៦ ម៉ូដែលថ្មីក្បាច់ភ្ញីទេសកម្រិត 2K)
+    const HONOR_MODELS = [
+      { id: 1,  name: 'ម៉ូដែលទី ១',  desc: 'គំរូទី ១ (៥ រូប)',  gradient: 'linear-gradient(90deg, #0f2c59, #d4a017)' },
+      { id: 2,  name: 'ម៉ូដែលទី ២',  desc: 'គំរូទី ២ (៥ រូប)',  gradient: 'linear-gradient(90deg, #1d4ed8, #38bdf8)' },
+      { id: 3,  name: 'ម៉ូដែលទី ៣',  desc: 'គំរូទី ៣ (៥ រូប)',  gradient: 'linear-gradient(90deg, #065f46, #f59e0b)' },
+      { id: 4,  name: 'ម៉ូដែលទី ៤',  desc: 'គំរូទី ៤ (៥ រូប)',  gradient: 'linear-gradient(90deg, #7c2d12, #fbbf24)' },
+      { id: 5,  name: 'ម៉ូដែលទី ៥',  desc: 'គំរូទី ៥ (៥ រូប)',  gradient: 'linear-gradient(90deg, #581c87, #c084fc)' },
+      { id: 6,  name: 'ម៉ូដែលទី ៦',  desc: 'គំរូទី ៦ (៥ រូប)',  gradient: 'linear-gradient(90deg, #991b1b, #facc15)' },
+      { id: 7,  name: 'ម៉ូដែលទី ៧',  desc: 'គំរូទី ៧ (៥ រូប)',  gradient: 'linear-gradient(90deg, #0f766e, #5eead4)' },
+      { id: 8,  name: 'ម៉ូដែលទី ៨',  desc: 'គំរូទី ៨ (៥ រូប)',  gradient: 'linear-gradient(90deg, #1e3a8a, #93c5fd)' },
+      { id: 9,  name: 'ម៉ូដែលទី ៩',  desc: 'គំរូទី ៩ (៥ រូប)',  gradient: 'linear-gradient(90deg, #3f6212, #a3e635)' },
+      { id: 10, name: 'ម៉ូដែលទី ១០', desc: 'គំរូទី ១០ (៥ រូប)', gradient: 'linear-gradient(90deg, #334155, #d4a017)' },
+      { id: 11, name: 'ម៉ូដែលទី ១១ ★', desc: 'ខៀវទឹកប៊ិចសាលា & មាស', gradient: 'linear-gradient(90deg, #0B3B8C, #D4AF37)' },
+      { id: 12, name: 'ម៉ូដែលទី ១២ ★', desc: 'បៃតងមរកត & មាស', gradient: 'linear-gradient(90deg, #0B5345, #D4AF37)' },
+      { id: 13, name: 'ម៉ូដែលទី ១៣ ★', desc: 'ខៀវបៃតងសមុទ្រ & មាស', gradient: 'linear-gradient(90deg, #005B7F, #D4AF37)' },
+      { id: 14, name: 'ម៉ូដែលទី ១៤ ★', desc: 'ស្វាយរាជវង្ស & មាស', gradient: 'linear-gradient(90deg, #3B1C6E, #D4AF37)' },
+      { id: 15, name: 'ម៉ូដែលទី ១៥ ★', desc: 'មាសប្រណីត & ត្នោតសំរឹទ្ធ', gradient: 'linear-gradient(90deg, #5C3A16, #E5B94E)' },
+      { id: 16, name: 'ម៉ូដែលទី ១៦ ★', desc: 'ខៀវផ្ទៃមេឃសាលា & មាស', gradient: 'linear-gradient(90deg, #0277BD, #00A8E8, #D4AF37)' }
+    ];
+
+    const params = new URLSearchParams(window.location.search);
+    const SHEET_ID = params.get('sid') || '';
+    const INITIAL_MODE = params.get('mode') === 'pdf' ? 'pdf' : 'upload';
+
+    let allStudents = [];
+    let honorRollInfo = null;
+    let pendingStudent = null;
+    let selectedStyle = 1;
+    const uploadingRows = new Set();
+
+    function showStatus(msg, type) {
+      const el = document.getElementById('statusBar');
+      el.textContent = msg;
+      el.className = 'status-bar ' + (type || 'info');
+    }
+
+    function clearStatus() {
+      const el = document.getElementById('statusBar');
+      el.className = 'status-bar';
+      el.textContent = '';
+    }
+
+    function switchTab(mode) {
+      document.getElementById('tabUpload').classList.toggle('active', mode === 'upload');
+      document.getElementById('tabPdf').classList.toggle('active', mode === 'pdf');
+      document.getElementById('panelUpload').classList.toggle('hidden', mode !== 'upload');
+      document.getElementById('panelPdf').classList.toggle('hidden', mode !== 'pdf');
+    }
+
+    function renderStyleCards() {
+      const grid = document.getElementById('styleGrid');
+      grid.innerHTML = HONOR_MODELS.map(st => `
+        <button type="button" class="style-card ${selectedStyle === st.id ? 'selected' : ''}" onclick="selectStyle(${st.id})">
+          <div class="style-swatch" style="background:${st.gradient};"></div>
+          <div class="style-title">${selectedStyle === st.id ? '✅ ' : ''}${escapeHtml(st.name)}</div>
+          <div class="style-desc">${escapeHtml(st.desc)}</div>
+        </button>
+      `).join('');
+    }
+
+    function selectStyle(id) {
+      selectedStyle = id;
+      renderStyleCards();
+    }
+
+    function renderWarningBanner() {
+      const warn = document.getElementById('preTieWarn');
+      if (honorRollInfo && honorRollInfo.tieWarning) {
+        warn.textContent = honorRollInfo.tieWarning;
+        warn.classList.remove('hidden');
+      } else {
+        warn.classList.add('hidden');
+      }
+    }
+
+    async function callApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        redirect: 'follow',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error('HTTP Error ' + res.status);
+      const data = await res.json();
+      if (!data.ok) throw new Error(data.error || 'មានបញ្ហាមិនស្គាល់មូលហេតុ។');
+      return data;
+    }
+
+    async function loadStudents() {
+      if (!SHEET_ID) {
+        showStatus('⚠️ មិនមានលេខសម្គាល់ថ្នាក់ (?sid=...) ទេ។ សូមចុចបើកពីប៊ូតុងក្នុង Google Sheet ថ្នាក់។', 'error');
+        document.getElementById('studentList').innerHTML = '';
+        return;
+      }
+      try {
+        const data = await callApi({ action: 'getStudents', sheetId: SHEET_ID });
+        allStudents = data.students || [];
+        honorRollInfo = data.honorRoll || null;
+        const metaParts = [data.schoolLevel, data.branchName, data.className, data.monthName ? ('ខែ ' + data.monthName) : ''].filter(Boolean);
+        document.getElementById('classMeta').textContent = metaParts.join(' • ') || 'សាលាមីគីវ៉េ';
+        renderStudents();
+        renderWarningBanner();
+      } catch (err) {
+        showStatus('❌ មិនអាចទាញបញ្ជីសិស្សបានទេ៖ ' + err.message, 'error');
+        document.getElementById('studentList').innerHTML = '';
+      }
+    }
+
+    function renderStudents() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const list = allStudents.filter(s => !q || s.name.toLowerCase().includes(q));
+      const box = document.getElementById('studentList');
+
+      if (list.length === 0) {
+        box.innerHTML = '<div class="loader">មិនមានឈ្មោះសិស្សទេ។</div>';
+        return;
+      }
+
+      box.innerHTML = list.map(s => {
+        const isUploading = uploadingRows.has(s.row);
+        const avatarHtml = s.photoUrl
+          ? `<img class="avatar" src="${s.photoUrl}" alt="${escapeHtml(s.name)}" />`
+          : `<div class="avatar">👤</div>`;
+        const statusHtml = isUploading
+          ? `<span class="badge-up">⏳ កំពុងបញ្ជូនរូប...</span>`
+          : (s.fileId
+              ? `<span class="badge-ok">✅ មានរូបថតហើយ</span>`
+              : `<span class="badge-no">⏳ មិនទាន់មានរូបថត</span>`);
+        return `
+          <div class="student-item">
+            <div class="student-left">
+              ${avatarHtml}
+              <div>
+                <div class="stu-name">${s.no}. ${escapeHtml(s.name)}</div>
+                <div class="stu-sub">ភេទ៖ ${escapeHtml(s.gender || '-')} • ${statusHtml}</div>
+              </div>
+            </div>
+            <button class="btn btn-primary" ${isUploading ? 'disabled' : ''} onclick="pickPhoto(${s.row})">
+              ${isUploading ? '⏳ រង់ចាំ...' : (s.fileId ? '🔄 ប្តូររូប' : '📷 ដាក់រូប')}
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function pickPhoto(row) {
+      pendingStudent = allStudents.find(s => s.row === row);
+      if (!pendingStudent) return;
+      const picker = document.getElementById('filePicker');
+      picker.value = '';
+      picker.click();
+    }
+
+    function compressImage(file, maxDim = 450, quality = 0.82) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('មិនអាចអានឯកសាររូបភាពបានទេ។'));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('ឯកសារនេះមិនមែនជារូបភាពត្រឹមត្រូវទេ។'));
+          img.onload = () => {
+            let w = img.width, h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+              else { w = Math.round(w * maxDim / h); h = maxDim; }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
       });
     }
-  }
 
-  const hrInfo = hr_readTop5HonorRoll(rankSheet, photoMap);
+    document.getElementById('filePicker').addEventListener('change', async (e) => {
+      const file = e.target.files[0];
+      if (!file || !pendingStudent) return;
+      const stu = pendingStudent;
+      pendingStudent = null;
 
-  return {
-    ok: true,
-    sheetId: sheetId,
-    branchName: branchName,
-    className: className,
-    schoolLevel: hr_detectSchoolLevel(className),
-    monthName: monthName,
-    yearName: yearName,
-    students: students,
-    honorRoll: {
-      count: hrInfo.top5.length,
-      tieWarning: hrInfo.tieWarning,
-      topStudents: hrInfo.summaryTop
-    }
-  };
-}
+      uploadingRows.add(stu.row);
+      renderStudents();
 
-function hr_apiUploadPhoto(req) {
-  const { sheetId, row, studentName, base64Data, mimeType } = req;
-  if (!sheetId || !row || !base64Data) {
-    return { ok: false, error: 'ខ្វះទិន្នន័យរូបថត ឬជួរសិស្ស។' };
-  }
+      try {
+        const compressedBase64 = await compressImage(file);
+        const res = await callApi({
+          action: 'uploadPhoto',
+          sheetId: SHEET_ID,
+          row: stu.row,
+          studentName: stu.name,
+          base64Data: compressedBase64,
+          mimeType: 'image/jpeg'
+        });
 
-  const ss = SpreadsheetApp.openById(sheetId);
-  const photoSheet = ss.getSheetByName(HR_CONFIG.PHOTO_TAB_NAME);
-  if (!photoSheet) return { ok: false, error: 'រកមិនឃើញ Tab រូបថតសិស្ស។' };
+        stu.fileId = res.fileId;
+        stu.photoUrl = res.photoUrl + '?t=' + Date.now();
+        showStatus('✅ បានរក្សាទុករូបថតរបស់ ' + stu.name + ' រួចរាល់!', 'ok');
+      } catch (err) {
+        showStatus('❌ បញ្ជូនរូបថតរបស់ ' + stu.name + ' មិនបានសម្រេច៖ ' + err.message, 'error');
+      } finally {
+        uploadingRows.delete(stu.row);
+        renderStudents();
+      }
+    });
 
-  const folder = hr_getOrCreatePhotoFolder();
-  const oldFileId = String(photoSheet.getRange(row, 5).getValue() || '').trim();
+    async function generatePdf() {
+      if (!SHEET_ID) {
+        showStatus('⚠️ មិនមានលេខសម្គាល់ថ្នាក់ទេ។', 'error');
+        return;
+      }
+      const btn = document.getElementById('btnGenPdf');
+      const resultBox = document.getElementById('pdfResult');
+      btn.disabled = true;
+      btn.textContent = '⏳ កំពុងបង្កើតតារាងកិត្តិយស ១ ទំព័រ (ប្រហែល 3-5 វិនាទី)...';
+      clearStatus();
 
-  const cleanBase64 = base64Data.indexOf(',') > -1 ? base64Data.split(',')[1] : base64Data;
-  const bytes = Utilities.base64Decode(cleanBase64);
-  const safeName = (ss.getName() + '_' + (studentName || ('Row' + row))).replace(/[\\/:*?"<>|]/g, '_');
-  const ext = (mimeType && mimeType.indexOf('png') > -1) ? '.png' : '.jpg';
-  const blob = Utilities.newBlob(bytes, mimeType || 'image/jpeg', safeName + ext);
+      try {
+        const dateText = document.getElementById('dateInput').value.trim();
+        const data = await callApi({
+          action: 'generatePdf',
+          sheetId: SHEET_ID,
+          dateText: dateText,
+          styleIndex: selectedStyle
+        });
 
-  const file = folder.createFile(blob);
-  file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  const newFileId = file.getId();
-  const imageUrl = 'https://lh3.googleusercontent.com/d/' + newFileId;
+        const binary = atob(data.pdfBase64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        const blob = new Blob([bytes], { type: 'application/pdf' });
+        const blobUrl = URL.createObjectURL(blob);
 
-  photoSheet.getRange(row, 4).setFormula('=IMAGE("' + imageUrl + '", 1)');
-  photoSheet.getRange(row, 5).setValue(newFileId);
+        const a = document.createElement('a');
+        a.href = blobUrl;
+        a.download = data.fileName || 'HonorRoll.pdf';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
 
-  if (oldFileId && oldFileId !== newFileId) {
-    try { DriveApp.getFileById(oldFileId).setTrashed(true); } catch (ignore) {}
-  }
+        const warnHtml = data.tieWarning
+          ? `<div class="warn-box">${escapeHtml(data.tieWarning)}</div>`
+          : '';
 
-  return { ok: true, row: row, fileId: newFileId, photoUrl: imageUrl };
-}
+        const topHtml = (data.topStudents || []).map(t => `
+          <div class="top5-row">
+            <span>លេខ ${t.rank}៖ <strong>${escapeHtml(t.name)}</strong></span>
+            <span>${t.hasPhoto ? '✅ មានរូប' : '⚠️ គ្មានរូប'}</span>
+          </div>
+        `).join('');
 
-function hr_apiGenerateHonorRollPdf(req) {
-  const sheetId = req.sheetId;
-  const customDateText = String(req.dateText || '').trim();
-  const modelNum = Math.max(1, Math.min(16, parseInt(req.styleIndex, 10) || 1));
-  if (!sheetId) return { ok: false, error: 'មិនមានលេខសម្គាល់ថ្នាក់ (sheetId) ទេ។' };
-
-  const ss = SpreadsheetApp.openById(sheetId);
-  const rankSheet = ss.getSheetByName(HR_CONFIG.RANK_TAB_NAME);
-  const photoSheet = ss.getSheetByName(HR_CONFIG.PHOTO_TAB_NAME);
-  if (!rankSheet) return { ok: false, error: 'រកមិនឃើញ Tab "' + HR_CONFIG.RANK_TAB_NAME + '"។' };
-
-  const className = String(rankSheet.getRange('C4').getDisplayValue() || ss.getName()).trim();
-  const monthName = String(rankSheet.getRange('K5').getDisplayValue() || '').trim();
-  const yearName = String(rankSheet.getRange('J6').getDisplayValue() || '').trim();
-  const schoolLevel = hr_detectSchoolLevel(className);
-
-  const photoMap = {};
-  if (photoSheet && photoSheet.getLastRow() >= 5) {
-    const pVals = photoSheet.getRange(5, 2, photoSheet.getLastRow() - 4, 4).getValues();
-    for (let i = 0; i < pVals.length; i++) {
-      const sName = hr_normalizeName(pVals[i][0]);
-      const fId = String(pVals[i][3] || '').trim();
-      if (sName && fId) photoMap[sName] = fId;
-    }
-  }
-
-  const hrInfo = hr_readTop5HonorRoll(rankSheet, photoMap);
-  if (hrInfo.top5.length === 0) {
-    return { ok: false, error: 'មិនទាន់មានទិន្នន័យចំណាត់ថ្នាក់លេខ ១-៥ ក្នុង Tab "' + HR_CONFIG.RANK_TAB_NAME + '" ទេ។' };
-  }
-
-  const templateFile = DriveApp.getFileById(HR_CONFIG.TEMPLATE_SLIDE_ID);
-  const tempCopy = templateFile.makeCopy('TEMP_HR_' + className + '_M' + modelNum + '_' + Date.now());
-  const tempId = tempCopy.getId();
-
-  try {
-    const pres = SlidesApp.openById(tempId);
-    const allSlides = pres.getSlides();
-    if (allSlides.length === 0) throw new Error('Google Slides Template មិនមាន Slide ណាមួយទេ។');
-
-    // ១៦ ម៉ូដែល = Slide 1 ដល់ Slide 16 (1-to-1 ផ្ទាល់តែម្តង)
-    const targetSlideIdx = Math.min(modelNum - 1, allSlides.length - 1);
-
-    // លុប Slides ផ្សេងចោលទាំងអស់ ទុកតែ ១ ទំព័រដែលគ្រូជ្រើស
-    for (let i = allSlides.length - 1; i >= 0; i--) {
-      if (i !== targetSlideIdx) allSlides[i].remove();
-    }
-
-    const slide = pres.getSlides()[0];
-    slide.replaceAllText('{{កម្រិតសាលា}}', schoolLevel);
-    slide.replaceAllText('{{ថ្នាក់}}', className);
-    slide.replaceAllText('{{ខែ}}', monthName);
-    slide.replaceAllText('{{ឆ្នាំសិក្សា}}', yearName);
-    slide.replaceAllText('{{ថ្ងៃទី}}', customDateText || '');
-
-    // រក Shape {{រូបថត_១..៥}} ក្នុង ១ ជុំ
-    const photoShapeMap = {};
-    const shapes = slide.getShapes();
-    for (let s = 0; s < shapes.length; s++) {
-      const txt = shapes[s].getText().asString().trim();
-      if (txt.indexOf('{{រូបថត_') === 0) photoShapeMap[txt] = shapes[s];
-    }
-
-    const khNums = ['១', '២', '៣', '៤', '៥'];
-    for (let idx = 0; idx < 5; idx++) {
-      const stu = hrInfo.top5[idx];
-      const khSlot = khNums[idx];
-      const displayRankKh = stu ? hr_toKhmerDigits(stu.rank) : khSlot;
-
-      slide.replaceAllText('{{លេខ_' + khSlot + '}}', displayRankKh);
-      slide.replaceAllText('{{ឈ្មោះ_' + khSlot + '}}', stu ? stu.name : '');
-
-      const fId = stu ? (photoMap[hr_normalizeName(stu.name)] || '') : '';
-      const targetShape = photoShapeMap['{{រូបថត_' + khSlot + '}}'];
-      if (targetShape) {
-        if (fId) {
-          try {
-            // crop=true កាត់រូបចូលក្នុងស៊ុមស្មើស្អាត និងរក្សាលំដាប់ស្រទាប់នៅខាងក្រោមក្បាច់ជានិច្ច
-            targetShape.replaceWithImage(DriveApp.getFileById(fId).getBlob(), true);
-          } catch (imgErr) {
-            targetShape.getText().setText('');
-          }
-        } else {
-          targetShape.getText().setText('');
-        }
+        resultBox.innerHTML = `
+          ${warnHtml}
+          <div style="margin-bottom:12px;">
+            <a class="btn btn-success" href="${blobUrl}" target="_blank">📄 បើកមើល ឬ Print PDF ម្តងទៀត</a>
+          </div>
+          <div><strong>សិស្សជាប់ចំណាត់ថ្នាក់ទាំង ៥ រូប (ម៉ូដែលទី ${data.styleIndex || selectedStyle})៖</strong></div>
+          ${topHtml}
+        `;
+        resultBox.classList.remove('hidden');
+        showStatus('✅ បង្កើត PDF ១ ទំព័ររួចរាល់ និងកំពុងទាញយក (' + data.fileName + ')', 'ok');
+      } catch (err) {
+        showStatus('❌ មិនអាចបង្កើត PDF បានទេ៖ ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '🖨️ បង្កើត និងទាញយកតារាងកិត្តិយស (PDF)';
       }
     }
 
-    pres.saveAndClose();
-
-    const pdfBlob = DriveApp.getFileById(tempId).getAs('application/pdf');
-    const pdfBase64 = Utilities.base64Encode(pdfBlob.getBytes());
-    const cleanFileName = ('តារាងកិត្តិយស_' + className + '_' + monthName + '_Model' + modelNum + '.pdf')
-      .replace(/[\\/:*?"<>|]/g, '_');
-
-    return {
-      ok: true,
-      fileName: cleanFileName,
-      pdfBase64: pdfBase64,
-      className: className,
-      schoolLevel: schoolLevel,
-      monthName: monthName,
-      styleIndex: modelNum,
-      tieWarning: hrInfo.tieWarning,
-      topStudents: hrInfo.summaryTop
-    };
-  } finally {
-    try { DriveApp.getFileById(tempId).setTrashed(true); } catch (ignore) {}
-  }
-}
-
-/**
- * អានសិស្ស Top 5 តែប៉ុណ្ណោះ (ទោះស្ទួនក៏យកត្រឹម ៥ នាក់)
- * និងព្រមានបើលេខ ១-៣ ស្ទួន ឬមានសិស្សលើស ៥ នាក់ជាប់លេខ ១-៥
- */
-function hr_readTop5HonorRoll(rankSheet, photoMap) {
-  const ranked = [];
-  if (rankSheet && rankSheet.getLastRow() >= 8) {
-    const rVals = rankSheet.getRange(8, 2, rankSheet.getLastRow() - 7, 17).getValues();
-    for (let i = 0; i < rVals.length; i++) {
-      const name = String(rVals[i][0] || '').trim();
-      const rankNum = parseInt(rVals[i][16], 10);
-      if (name && rankNum >= 1 && rankNum <= 5) ranked.push({ rank: rankNum, name: name });
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
-  }
-  ranked.sort(function (a, b) { return a.rank - b.rank; });
 
-  const rankCounts = {};
-  for (let i = 0; i < ranked.length; i++) {
-    rankCounts[ranked[i].rank] = (rankCounts[ranked[i].rank] || 0) + 1;
-  }
-  const tiedTop3 = [];
-  for (let r = 1; r <= 3; r++) {
-    if (rankCounts[r] > 1) tiedTop3.push(hr_toKhmerDigits(r));
-  }
-
-  let tieWarning = '';
-  if (tiedTop3.length > 0) {
-    tieWarning = '⚠️ រកឃើញចំណាត់ថ្នាក់ស្ទួននៅលេខ ' + tiedTop3.join(', ') +
-      '។ សូមពិនិត្យពិន្ទុ ឬអវត្តមានឡើងវិញ (យឺត ៤ ដង = អវត្តមាន ១ ដង)។';
-  } else if (ranked.length > 5) {
-    tieWarning = 'ℹ️ មានសិស្ស ' + ranked.length + ' នាក់ជាប់លេខ ១-៥ (ស្ទួន) — ប្រព័ន្ធដកស្រង់យកតែ ៥ រូបដំបូងដាក់ក្នុងតារាងកិត្តិយស។';
-  }
-
-  const top5 = ranked.slice(0, 5);
-  const summaryTop = top5.map(function (stu) {
-    const fId = photoMap ? (photoMap[hr_normalizeName(stu.name)] || '') : '';
-    return { rank: stu.rank, name: stu.name, hasPhoto: !!fId };
-  });
-
-  return { top5: top5, tieWarning: tieWarning, summaryTop: summaryTop };
-}
-
-/* ============================================================================
- * 3. DEPLOYMENT HELPERS (RUN FROM MASTER SHEET)
- * ============================================================================ */
-
-function hr_TestFirstClassOnly() {
-  const links = hr_getAllClassLinks();
-  if (links.length === 0) throw new Error('រកមិនឃើញលីងថ្នាក់ក្នុង Tab ' + HR_CONFIG.MASTER_SHEET_TAB);
-  hr_setupSingleClass(links[0]);
-  Logger.log('✅ សាកល្បងជោគជ័យលើថ្នាក់ទី ១: ' + links[0].className);
-}
-
-function hr_DeployAllClasses() {
-  const props = PropertiesService.getScriptProperties();
-  const startIdx = parseInt(props.getProperty('HR_DEPLOY_CURSOR') || '0', 10);
-  const links = hr_getAllClassLinks();
-  const startTime = Date.now();
-
-  for (let i = startIdx; i < links.length; i++) {
-    if (Date.now() - startTime > 270000) {
-      props.setProperty('HR_DEPLOY_CURSOR', String(i));
-      Logger.log('⏸️ ផ្អាកបណ្តោះអាសន្ននៅថ្នាក់ទី ' + i + '/' + links.length + '។ សូមចុច hr_DeployAllClasses ម្តងទៀតដើម្បីបន្ត។');
-      return;
-    }
-    try {
-      hr_setupSingleClass(links[i]);
-    } catch (err) {
-      Logger.log('⚠️ Error លើថ្នាក់ ' + links[i].className + ': ' + err.message);
-    }
-  }
-
-  props.deleteProperty('HR_DEPLOY_CURSOR');
-  Logger.log('🎉 រៀបចំចប់ ១០០% ទាំង ' + links.length + ' ថ្នាក់!');
-}
-
-function hr_ResetDeploy() {
-  PropertiesService.getScriptProperties().deleteProperty('HR_DEPLOY_CURSOR');
-  Logger.log('🔄 បានកំណត់ Cursor ត្រឡប់ទៅ 0 វិញហើយ។');
-}
-
-function hr_setupSingleClass(item) {
-  const baseUrl = HR_CONFIG.GITHUB_PAGES_URL.replace(/\/+$/, '');
-  const uploadUrl = baseUrl + '/?mode=upload&sid=' + item.sheetId;
-  const pdfUrl = baseUrl + '/?mode=pdf&sid=' + item.sheetId;
-
-  const ss = SpreadsheetApp.openById(item.sheetId);
-  let photoSheet = ss.getSheetByName(HR_CONFIG.PHOTO_TAB_NAME);
-  const isNew = !photoSheet;
-  if (isNew) photoSheet = ss.insertSheet(HR_CONFIG.PHOTO_TAB_NAME, 0);
-
-  photoSheet.getRange('A1:E1').merge()
-    .setValue('គ្រប់គ្រងរូបថតសិស្ស និងទាញយកតារាងកិត្តិយសប្រចាំខែ (PDF)')
-    .setBackground('#1155CC').setFontColor('#FFFFFF').setFontWeight('bold')
-    .setHorizontalAlignment('center').setVerticalAlignment('middle').setFontSize(12);
-  photoSheet.setRowHeight(1, 32);
-
-  photoSheet.getRange('A2:B2').merge()
-    .setFormula('=HYPERLINK("' + uploadUrl + '", "📷 ចុចបញ្ចូលរូបថតសិស្ស (ពីកុំព្យូទ័រ/ទូរសព្ទ)")')
-    .setBackground('#FFF2CC').setFontColor('#1155CC').setFontWeight('bold')
-    .setHorizontalAlignment('center').setVerticalAlignment('middle').setFontSize(11);
-
-  photoSheet.getRange('C2:E2').merge()
-    .setFormula('=HYPERLINK("' + pdfUrl + '", "🖨️ ចុចទាញយកតារាងកិត្តិយសប្រចាំខែ (PDF)")')
-    .setBackground('#D9EAD3').setFontColor('#134F5C').setFontWeight('bold')
-    .setHorizontalAlignment('center').setVerticalAlignment('middle').setFontSize(11);
-  photoSheet.setRowHeight(2, 34);
-
-  photoSheet.getRange('A4:E4').setValues([['ល.រ', 'គោត្តនាម និងនាម', 'ភេទ', 'រូបថតបង្ហាញ', 'Photo_File_ID (កុំលុប)']])
-    .setBackground('#D9E1F2').setFontWeight('bold').setHorizontalAlignment('center')
-    .setBorder(true, true, true, true, true, true);
-
-  if (isNew) {
-    photoSheet.setColumnWidth(1, 55);
-    photoSheet.setColumnWidth(2, 240);
-    photoSheet.setColumnWidth(3, 60);
-    photoSheet.setColumnWidth(4, 140);
-    photoSheet.setColumnWidth(5, 220);
-
-    const scoreSheet = ss.getSheetByName(HR_CONFIG.SCORE_TAB_NAME);
-    if (scoreSheet && scoreSheet.getLastRow() >= 5) {
-      const sVals = scoreSheet.getRange(5, 2, scoreSheet.getLastRow() - 4, 2).getValues();
-      const rowsToWrite = [];
-      for (let i = 0; i < sVals.length; i++) {
-        const name = String(sVals[i][0] || '').trim();
-        if (!name) continue;
-        rowsToWrite.push([rowsToWrite.length + 1, name, String(sVals[i][1] || '').trim(), '', '']);
-      }
-      if (rowsToWrite.length > 0) {
-        photoSheet.getRange(5, 1, rowsToWrite.length, 5)
-          .setValues(rowsToWrite).setVerticalAlignment('middle')
-          .setBorder(true, true, true, true, true, true);
-        photoSheet.setRowHeights(5, rowsToWrite.length, 52);
-      }
-    }
-    photoSheet.setFrozenRows(4);
-  }
-}
-
-/* ============================================================================
- * 4. UTILITY FUNCTIONS
- * ============================================================================ */
-
-function hr_getAllClassLinks() {
-  const master = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = master.getSheetByName(HR_CONFIG.MASTER_SHEET_TAB);
-  if (!sheet) throw new Error('រកមិនឃើញ Tab: ' + HR_CONFIG.MASTER_SHEET_TAB);
-
-  const lastRow = sheet.getLastRow();
-  const lastCol = sheet.getLastColumn();
-  const richRows = sheet.getRange(2, 1, lastRow - 1, lastCol).getRichTextValues();
-  const valRows = sheet.getRange(2, 1, lastRow - 1, lastCol).getDisplayValues();
-  const results = [];
-  const seen = {};
-
-  for (let r = 0; r < richRows.length; r++) {
-    let foundId = '';
-    for (let c = 0; c < richRows[r].length; c++) {
-      const link = richRows[r][c] ? richRows[r][c].getLinkUrl() : '';
-      const text = valRows[r][c] || '';
-      const m = (link || text).match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-      if (m) { foundId = m[1]; break; }
-    }
-    if (foundId && !seen[foundId]) {
-      seen[foundId] = true;
-      results.push({
-        row: r + 2,
-        className: (valRows[r][1] || valRows[r][0] || ('Row_' + (r + 2))).trim(),
-        sheetId: foundId
-      });
-    }
-  }
-  return results;
-}
-
-function hr_getOrCreatePhotoFolder() {
-  const props = PropertiesService.getScriptProperties();
-  const cachedId = props.getProperty('HR_PHOTO_FOLDER_ID');
-  if (cachedId) {
-    try {
-      const f = DriveApp.getFolderById(cachedId);
-      if (!f.isTrashed()) return f;
-    } catch (ignore) {}
-  }
-  const it = DriveApp.getFoldersByName(HR_CONFIG.PHOTO_FOLDER_NAME);
-  const folder = it.hasNext() ? it.next() : DriveApp.createFolder(HR_CONFIG.PHOTO_FOLDER_NAME);
-  props.setProperty('HR_PHOTO_FOLDER_ID', folder.getId());
-  return folder;
-}
-
-function hr_detectSchoolLevel(className) {
-  const ascii = hr_toAsciiDigits(String(className || ''));
-  const m = ascii.match(/\d+/);
-  const grade = m ? parseInt(m[0], 10) : 7;
-  return grade >= 10 ? 'វិទ្យាល័យមីគីវ៉េ' : 'អនុវិទ្យាល័យមីគីវ៉េ';
-}
-
-function hr_toKhmerDigits(val) {
-  const map = ['០', '១', '២', '៣', '៤', '៥', '៦', '៧', '៨', '៩'];
-  return String(val).replace(/[0-9]/g, function (d) { return map[parseInt(d, 10)]; });
-}
-
-function hr_toAsciiDigits(str) {
-  const kh = '០១២៣៤៥៦៧៨៩';
-  return String(str).replace(/[០-៩]/g, function (ch) {
-    const idx = kh.indexOf(ch);
-    return idx >= 0 ? String(idx) : ch;
-  });
-}
-
-function hr_normalizeName(str) {
-  return String(str || '').replace(/\s+/g, ' ').trim();
-}
+    renderStyleCards();
+    switchTab(INITIAL_MODE);
+    loadStudents();
+  </script>
+</body>
+</html>
