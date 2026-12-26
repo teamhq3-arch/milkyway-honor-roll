@@ -178,6 +178,24 @@
       font-family: inherit;
     }
     .style-card:hover { border-color: #94a3b8; }
+    .style-card.locked {
+      opacity: 0.48;
+      background: #f1f5f9;
+      border-color: #cbd5e1;
+      cursor: not-allowed;
+      filter: grayscale(45%);
+    }
+    .style-card.locked:hover { border-color: #cbd5e1; }
+    .lock-badge {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 11px;
+      color: #b91c1c;
+      background: #fee2e2;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
     .style-card.selected {
       border-color: var(--navy);
       background: #f0f5ff;
@@ -232,11 +250,11 @@
       </div>
     </div>
 
-    <!-- PANEL 2: GENERATE PDF (16 MODELS × TOP 5) -->
+    <!-- PANEL 2: GENERATE PDF (17 MODELS × TOP 5 + ADMIN LOCK) -->
     <div id="panelPdf" class="card hidden">
       <div id="preTieWarn" class="warn-box hidden"></div>
 
-      <label class="field-label">១. ជ្រើសរើសម៉ូដែលតារាងកិត្តិយស (ទាំង ១៦ ម៉ូដែល • ទម្រង់ ៥ នាក់)៖</label>
+      <label class="field-label">១. ជ្រើសរើសម៉ូដែលតារាងកិត្តិយស (ទាំង ១៧ ម៉ូដែល • ទម្រង់ ៥ នាក់)៖</label>
       <div id="styleGrid" class="style-grid"></div>
 
       <label class="field-label" for="dateInput">២. កាលបរិច្ឆេទបង្ហាញលើតារាងកិត្តិយស (អាចទុកទទេ ឬវាយបញ្ចូល)៖</label>
@@ -271,7 +289,8 @@
       { id: 13, name: 'ម៉ូដែលទី ១៣ ★', desc: 'ខៀវបៃតងសមុទ្រ & មាស', gradient: 'linear-gradient(90deg, #005B7F, #D4AF37)' },
       { id: 14, name: 'ម៉ូដែលទី ១៤ ★', desc: 'ស្វាយរាជវង្ស & មាស', gradient: 'linear-gradient(90deg, #3B1C6E, #D4AF37)' },
       { id: 15, name: 'ម៉ូដែលទី ១៥ ★', desc: 'មាសប្រណីត & ត្នោតសំរឹទ្ធ', gradient: 'linear-gradient(90deg, #5C3A16, #E5B94E)' },
-      { id: 16, name: 'ម៉ូដែលទី ១៦ ★', desc: 'ខៀវផ្ទៃមេឃសាលា & មាស', gradient: 'linear-gradient(90deg, #0277BD, #00A8E8, #D4AF37)' }
+      { id: 16, name: 'ម៉ូដែលទី ១៦ ★', desc: 'ខៀវផ្ទៃមេឃសាលា & មាស', gradient: 'linear-gradient(90deg, #0277BD, #00A8E8, #D4AF37)' },
+      { id: 17, name: 'ម៉ូដែលទី ១៧ ★', desc: 'ក្រហមឈាមជ្រូក & ខៀវមីគីវ៉េ', gradient: 'linear-gradient(90deg, #6B1119, #0B3B8C, #D4AF37)' }
     ];
 
     const params = new URLSearchParams(window.location.search);
@@ -282,6 +301,7 @@
     let honorRollInfo = null;
     let pendingStudent = null;
     let selectedStyle = 1;
+    let allowedModels = [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17];
     const uploadingRows = new Set();
 
     function showStatus(msg, type) {
@@ -305,16 +325,29 @@
 
     function renderStyleCards() {
       const grid = document.getElementById('styleGrid');
-      grid.innerHTML = HONOR_MODELS.map(st => `
-        <button type="button" class="style-card ${selectedStyle === st.id ? 'selected' : ''}" onclick="selectStyle(${st.id})">
-          <div class="style-swatch" style="background:${st.gradient};"></div>
-          <div class="style-title">${selectedStyle === st.id ? '✅ ' : ''}${escapeHtml(st.name)}</div>
-          <div class="style-desc">${escapeHtml(st.desc)}</div>
-        </button>
-      `).join('');
+      const genBtn = document.getElementById('btnGenPdf');
+      if (allowedModels.length > 0 && !allowedModels.includes(selectedStyle)) {
+        selectedStyle = allowedModels[0];
+      }
+      if (genBtn) genBtn.disabled = (allowedModels.length === 0);
+      grid.innerHTML = HONOR_MODELS.map(st => {
+        const isOpen = allowedModels.includes(st.id);
+        const isSel = isOpen && selectedStyle === st.id;
+        return `
+          <button type="button"
+            class="style-card ${isSel ? 'selected' : ''} ${!isOpen ? 'locked' : ''}"
+            ${!isOpen ? 'disabled' : `onclick="selectStyle(${st.id})"`}>
+            <div class="style-swatch" style="background:${st.gradient};"></div>
+            <div class="style-title">${isSel ? '✅ ' : (!isOpen ? '🔒 ' : '')}${escapeHtml(st.name)}</div>
+            <div class="style-desc">${escapeHtml(st.desc)}</div>
+            ${!isOpen ? '<div class="lock-badge">ចាក់សោដោយរដ្ឋបាល</div>' : ''}
+          </button>
+        `;
+      }).join('');
     }
 
     function selectStyle(id) {
+      if (!allowedModels.includes(id)) return;
       selectedStyle = id;
       renderStyleCards();
     }
@@ -353,6 +386,13 @@
         const data = await callApi({ action: 'getStudents', sheetId: SHEET_ID });
         allStudents = data.students || [];
         honorRollInfo = data.honorRoll || null;
+        if (Array.isArray(data.allowedModels)) {
+          allowedModels = data.allowedModels;
+          renderStyleCards();
+          if (allowedModels.length === 0) {
+            showStatus('🔒 រដ្ឋបាលបានចាក់សោម៉ូដែលទាំងអស់ជាបណ្តោះអាសន្ន។', 'error');
+          }
+        }
         const metaParts = [data.schoolLevel, data.branchName, data.className, data.monthName ? ('ខែ ' + data.monthName) : ''].filter(Boolean);
         document.getElementById('classMeta').textContent = metaParts.join(' • ') || 'សាលាមីគីវ៉េ';
         renderStudents();
